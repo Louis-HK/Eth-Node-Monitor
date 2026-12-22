@@ -1,43 +1,31 @@
 # Eth-Node-Monitor
-Lightweight Web-Based Ethereum Node Monitor  A simple and responsive web application built with Flask to monitor the synchronization status of both the Execution Layer (Geth) and the Consensus Layer (Beacon Node) of an Ethereum node. 
 
-Ethereum Node Monitor – Lightweight Web Dashboard for Geth & Beacon**
-A minimal yet powerful web-based monitoring tool for Ethereum node operators.
-Built with Python Flask, it provides real-time synchronization status for both:
+[Louis-HK/Eth-Node-Monitor](https://github.com/Louis-HK/Eth-Node-Monitor) is a Flask dashboard for a single Ethereum node. No hosted endpoint or production service is defined in the repository.
 
-Execution Layer (Geth) – via JSON-RPC (eth_syncing)
-Consensus Layer (Beacon Node) – via REST API (/eth/v1/node/syncing)
-Key Features
+## Request flow
 
-✅ Real-time sync status updates
+Each request to `GET /` runs two sequential checks in `app.py` with a five-second timeout per request. Flask renders the results in `templates/index.html`. Static assets live in `static/`.
 
-🌐 Remote web access (if port is open)
+| Client | Local endpoint | Signal |
+| --- | --- | --- |
+| Geth | JSON-RPC on 127.0.0.1 port 8545 | `eth_syncing` |
+| Beacon node | HTTP on 127.0.0.1 port 5052 | `/eth/v1/node/syncing` → `data.is_syncing` |
 
-📦 Lightweight & easy to deploy
+The page reports the clients’ own sync flags. It does not compare head heights or check finality.
 
-💻 No command-line interaction needed
+## Run locally
 
-📱 Responsive design (desktop & mobile)
+Use Python 3 and a virtual environment from the repository root.
 
-Use Cases
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app app run --host 127.0.0.1 --port 8000
+```
 
-Node operators who want a quick web dashboard
-Developers managing multiple Ethereum nodes
-Blockchain infrastructure monitoring
-Tech Stack
+Open http://127.0.0.1:8000/. Flask and Requests are unpinned. The URLs are Python constants (`GETH_RPC` and `BEACON_API`), with no environment overrides. Running `python app.py` directly binds all interfaces and can expose upstream errors.
 
-Python 3
-Flask
-Requests
-💡 Perfect for Ethereum mainnet, testnets, and private networks.
+## Operations
 
-
-
-## 🚀 Installation
-```bash
-git clone https://github.com/[TON-USER]/eth-node-monitor.git
-cd eth-node-monitor
-pip install -r requirements.txt
-
-
-
+Check the failing client from the same host. Each page load contacts both clients. The monitor stores no history and has no database to restore. Recreate the environment and restore any local URL changes from the last working revision. A production WSGI service, authentication and TLS require separate provisioning.
